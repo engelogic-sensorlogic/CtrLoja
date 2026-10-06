@@ -1,10 +1,10 @@
 {
   "formato": "ctrloja-versao",
-  "versao": 35,
-  "gerado_em": "2026-09-28T10:56:02.843Z",
+  "versao": 36,
+  "gerado_em": "2026-10-06T11:31:47.651Z",
   "arquivo": "agenda.enc",
-  "bytes": 177544,
-  "impressao": "cba4b8b08c7fa67e37b2099b3d72c83fee43c08e66ad1e4621ab787967635a77",
+  "bytes": 181424,
+  "impressao": "1b0b3a028d17aabe75f2d6113516e2ffa5aaabfd8b6478a5b4b12e583d832cc2",
   "cargos": [
     "chancelaria",
     "secretaria",
