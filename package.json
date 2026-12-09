@@ -1,7 +1,7 @@
 {
   "name": "ctrloja",
   "productName": "CtrLoja",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Gestor de Agenda e Comunicacao da A.R.L.S. Uniao Fraternal Rolandense n 141 - UFR (GLP)",
   "main": "src/main/main.js",
   "author": {

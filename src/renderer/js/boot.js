@@ -14,7 +14,7 @@
   // Informacoes da aplicacao
   App.info = await tentar(window.api.app.info()) || {};
   App.config = await tentar(window.api.config.obter()) || {};
-  $('#versaoApp').textContent = `versão ${App.info.versao || '1.0.0'}`;
+  $('#versaoApp').textContent = `versão ${App.info.versao || '1.0.1'}`;
   $('#marcaSigla').textContent = App.config.loja_sigla || 'UFR';
 
   const logos = await tentar(window.api.app.logos());

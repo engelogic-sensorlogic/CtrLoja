@@ -89,7 +89,7 @@ integração do WhatsApp entrou no pacote** e compila o instalador.
 Saídas:
 
 - `dist\win-unpacked\CtrLoja.exe` — aplicativo empacotado
-- `installer\Output\CtrLoja-Setup-1.0.0.exe` — instalador
+- `installer\Output\CtrLoja-Setup-1.0.1.exe` — instalador
 
 **O instalador é autônomo.** O computador de destino não precisa de Node.js, navegador
 ou qualquer pré-requisito: o Electron, o banco de dados e a integração com o WhatsApp
@@ -100,7 +100,7 @@ vão dentro do pacote.
 `build/icon.ico` (esquadro e compasso sobre fundo azul, nos tamanhos 16 a 256 px) é usado em:
 
 - janela do aplicativo e barra de tarefas
-- arquivo do instalador (`CtrLoja-Setup-1.0.0.exe`)
+- arquivo do instalador (`CtrLoja-Setup-1.0.1.exe`)
 - atalho da Área de Trabalho, do Menu Iniciar e da inicialização do Windows
 - lista de programas instalados do Windows
 

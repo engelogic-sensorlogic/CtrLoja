@@ -11,7 +11,7 @@
 ; ===================================================================
 
 #define AppName        "CtrLoja"
-#define AppVersion     "1.0.0"
+#define AppVersion     "1.0.1"
 #define AppPublisher   "Engelogic / SensorLogic"
 #define AppURL         "https://github.com/engelogic-sensorlogic/CtrLoja"
 #define AppExeName     "CtrLoja.exe"
