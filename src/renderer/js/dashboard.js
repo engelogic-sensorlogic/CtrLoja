@@ -14,7 +14,9 @@ App.views.dashboard = {
     ]);
 
     App.config = config || {};
-    const lista = obreiros || [];
+    // Somente quem esta em situacao Ativo: o Adormecido nao entra na
+    // contagem do Painel, nem a familia dele (tambem nao recebe mensagens).
+    const lista = (obreiros || []).filter((o) => String(o.situacao || 'Ativo').trim().toLowerCase() === 'ativo');
     const eventosHoje = hoje || [];
     const prox = proximos || [];
 
@@ -49,7 +51,7 @@ App.views.dashboard = {
     ]);
 
     alvo.appendChild(el('div', { class: 'grade c4' }, [
-      metrica(lista.length, 'Obreiros cadastrados'),
+      metrica(lista.length, 'Obreiros ativos'),
       metrica(cunhadas, 'Cunhadas'),
       metrica(sobrinhos, 'Sobrinhos e Sobrinhas'),
       metrica(eventosHoje.length, 'Eventos hoje')

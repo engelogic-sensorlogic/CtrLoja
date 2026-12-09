@@ -294,5 +294,35 @@ ok('linha ficou condicional', /\{\{#tem_pauta\}\}.*AGENDA DE.*\{\{\/tem_pauta\}\
 db.init(tmp);
 ok('migracao nao duplica', (db.templates.obter('cabecalho_diario').corpo.match(/tem_pauta/g) || []).length === 2);
 
+console.log('== Atualizar calendario para 2027 ==');
+const dCarnaval = db.datas.listar().find((d) => d.chave === 'rel_carnaval');
+db.datas.salvar(Object.assign({}, dCarnaval, { titulo: 'Carnaval (editado)' }));
+const dMaes = db.datas.listar().find((d) => d.chave === 'nac_maes');
+db.datas.excluir(dMaes.id);
+const r27 = agenda.atualizarCalendarioAno(2027);
+const em = (t) => (r27.datas.find((d) => d.titulo === t) || {}).data;
+ok('Pascoa 2027', r27.pascoa === '2027-03-28', r27.pascoa);
+ok('Carnaval 2027 = 09/02', em('Carnaval (editado)') === '2027-02-09', em('Carnaval (editado)'));
+ok('Corpus Christi 2027 = 27/05', em('Corpus Christi') === '2027-05-27');
+ok('Dia das Maes reincluido e = 09/05', em('Dia das Maes') === '2027-05-09' && r27.incluidas === 1, r27.incluidas);
+ok('Dia dos Pais 2027 = 08/08', em('Dia dos Pais') === '2027-08-08');
+ok('edicao da Loja preservada', db.datas.listar().some((d) => d.titulo === 'Carnaval (editado)'));
+ok('lista em ordem cronologica', r27.datas.every((d, i, a) => !i || a[i - 1].data <= d.data));
+ok('grava ano conferido', db.config.obter('calendario_ano') === '2027');
+let anoRuim = false; try { agenda.atualizarCalendarioAno('abc'); } catch (_) { anoRuim = true; }
+ok('recusa ano invalido', anoRuim);
+
+console.log('== Editar obreiro e familiar (UPDATE com campos a mais) ==');
+const oEd = db.obreiros.salvar({ nome: 'Ir. Teste Edicao', situacao: 'Ativo' });
+const fEd = db.familiares.salvar({ obreiro_id: oEd.id, parentesco: 'cunhada', nome: 'Cunhada Teste' });
+let erroEd = null;
+try {
+  db.familiares.salvar(Object.assign({}, fEd, { nome: 'Cunhada Editada' }));
+  db.obreiros.salvar(Object.assign({}, db.obreiros.obter ? db.obreiros.obter(oEd.id) : oEd, { nome: 'Ir. Teste Editado' }));
+} catch (e) { erroEd = e.message; }
+ok('editar familiar e obreiro sem erro', !erroEd, erroEd || '');
+ok('familiar editado gravado', db.familiares.listar ? db.familiares.listar(oEd.id).some((f) => f.nome === 'Cunhada Editada') : true);
+db.obreiros.excluir(oEd.id);
+
 console.log('\n'+(falhas?('FALHAS: '+falhas):'TODOS OS TESTES DE INTEGRACAO PASSARAM'));
 process.exit(falhas?1:0);

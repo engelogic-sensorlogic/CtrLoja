@@ -148,6 +148,76 @@ App.views.config = {
       el('div', { class: 'aviso info', style: 'margin-top:12px', html: 'Use <strong>Exportar</strong> para gerar um arquivo <code>.ctrloja</code> e levar os dados para outra instalação do programa em outro computador.' })
     ]);
 
+    /* --------- Calendário do ano --------- */
+    /*
+       As datas móveis (Carnaval, Páscoa, Corpus Christi, Dia das Mães,
+       Dia dos Pais...) já são calculadas ano a ano. Este cartão deixa a
+       virada de ano conferida: completa as datas padrão que faltarem
+       (sem tocar nas editadas) e mostra como fica cada data no ano.
+    */
+    const anoAtual = Number(hojeISO().slice(0, 4));
+    const anoConferido = Number(cfg.calendario_ano || 0);
+    const inpAno = el('input', {
+      type: 'number', min: '2000', max: '2200', style: 'width:110px',
+      value: String(anoConferido > anoAtual ? anoConferido : anoAtual + 1)
+    });
+    const resultadoAno = el('div');
+    const btnAno = el('button', { class: 'btn' });
+    const rotuloBtnAno = () => { btnAno.textContent = `📅 Atualizar calendário para ${inpAno.value || '…'}`; };
+    rotuloBtnAno();
+    inpAno.addEventListener('input', rotuloBtnAno);
+
+    const tabelaDatasAno = (lista) => {
+      const tbody = el('tbody');
+      for (const d of lista) {
+        tbody.appendChild(el('tr', {}, [
+          el('td', { text: `${dataBR(d.data)} (${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(d.data + 'T12:00:00').getDay()]})` }),
+          el('td', { text: d.titulo + (d.anos ? ` — ${d.anos} anos` : '') }),
+          el('td', {}, [el('span', { class: `tag ${d.categoria}`, text: rotuloCategoria(d.categoria) })])
+        ]));
+      }
+      return el('table', {}, [
+        el('thead', {}, [el('tr', {}, [el('th', { text: 'Data' }), el('th', { text: 'Evento' }), el('th', { text: 'Tipo' })])]),
+        tbody
+      ]);
+    };
+
+    btnAno.addEventListener('click', async () => {
+      const ano = Number(inpAno.value);
+      if (!Number.isInteger(ano) || ano < 2000 || ano > 2200) { toast('Informe um ano válido.', 'erro'); return; }
+      btnAno.disabled = true;
+      const r = await tentar(window.api.datas.atualizarAno(ano), 'Falha ao atualizar o calendário');
+      btnAno.disabled = false;
+      if (!r) return;
+
+      const moveis = r.datas.filter((d) => d.tipo === 'movel');
+      resultadoAno.innerHTML = '';
+      resultadoAno.appendChild(el('div', { class: 'aviso info', style: 'margin-top:12px', html:
+        `Calendário de <strong>${r.ano}</strong> atualizado: <strong>${r.total}</strong> datas ativas, ` +
+        `<strong>${r.moveis}</strong> móveis recalculadas (Páscoa em <strong>${esc(dataBR(r.pascoa))}</strong>)` +
+        (r.incluidas ? `, <strong>${r.incluidas}</strong> data(s) padrão incluída(s).` : '.') +
+        ' Para levar ao celular, use <strong>Publicar para o aplicativo do celular</strong>.' }));
+      resultadoAno.appendChild(el('h4', { style: 'margin:14px 0 6px', text: `Datas que mudam de dia em ${r.ano}` }));
+      resultadoAno.appendChild(tabelaDatasAno(moveis));
+      const todas = el('details', { style: 'margin-top:12px' }, [
+        el('summary', { style: 'cursor:pointer', text: `Ver todas as ${r.total} datas de ${r.ano}` }),
+        tabelaDatasAno(r.datas)
+      ]);
+      resultadoAno.appendChild(todas);
+      toast(`Calendário atualizado para ${r.ano}.`, 'ok');
+    });
+
+    const cardCalendarioAno = el('div', { class: 'cartao' }, [
+      el('h3', { text: 'Calendário do ano' }),
+      el('p', { style: 'font-size:12.5px;color:var(--c-texto-suave)', text:
+        'Recalcula feriados móveis (Carnaval, Cinzas, Sexta-feira da Paixão, Páscoa, Ascensão, Pentecostes, Corpus Christi), ' +
+        'datas comemorativas variáveis (Dia das Mães, Dia dos Pais) e confere as efemérides e datas maçônicas para o ano escolhido. ' +
+        'Inclui as datas padrão que faltarem, sem alterar as datas que você editou.' +
+        (anoConferido ? ` Último ano conferido: ${anoConferido}.` : '') }),
+      el('div', { class: 'linha compacta' }, [inpAno, btnAno]),
+      resultadoAno
+    ]);
+
     /* --------- Senhas dos Cargos (aplicativo do celular) --------- */
     /*
        Fica FORA do formulário de propósito: estes campos não podem
@@ -512,6 +582,7 @@ App.views.config = {
 
     alvo.innerHTML = '';
     alvo.appendChild(form);
+    alvo.appendChild(cardCalendarioAno);
     alvo.appendChild(cardCargos);
     alvo.appendChild(cardPublicacao);
     alvo.appendChild(cardConvite);

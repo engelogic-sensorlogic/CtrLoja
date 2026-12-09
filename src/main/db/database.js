@@ -354,11 +354,14 @@ const datas = {
     };
     if (!dados.titulo) throw new Error('O título da data é obrigatório.');
     if (reg.id) {
+      // A chave nao muda na edicao; fica fora para o driver nao recusar
+      // um parametro que o UPDATE nao usa.
+      const { chave, ...campos } = dados;
       getConn().prepare(`
         UPDATE datas_calendario SET categoria=@categoria, titulo=@titulo, descricao=@descricao,
         tipo=@tipo, dia=@dia, mes=@mes, regra=@regra, ano_origem=@ano_origem,
         template_chave=@template_chave, enviar=@enviar, ativo=@ativo WHERE id=@id
-      `).run({ ...dados, id: reg.id });
+      `).run({ ...campos, id: reg.id });
       return getConn().prepare('SELECT * FROM datas_calendario WHERE id = ?').get(reg.id);
     }
     const r = getConn().prepare(`
@@ -378,6 +381,12 @@ const datas = {
   restaurarPadrao() {
     semearDatas(true);
     return datas.listar();
+  },
+
+  /** Inclui as datas padrao que faltarem, sem alterar as existentes. */
+  completarPadrao() {
+    semearDatas(false);
+    return true;
   }
 };
 

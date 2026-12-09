@@ -285,6 +285,7 @@ handle('datas:listar', (filtro) => db.datas.listar(filtro));
 handle('datas:salvar', (registro) => db.datas.salvar(registro));
 handle('datas:excluir', (id) => db.datas.excluir(id));
 handle('datas:restaurar-padrao', () => db.datas.restaurarPadrao());
+handle('datas:atualizar-ano', (ano) => agenda.atualizarCalendarioAno(ano));
 
 /* ------------------------------------------------------------------ */
 /* IPC - Agenda                                                        */

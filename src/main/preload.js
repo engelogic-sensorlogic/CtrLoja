@@ -28,7 +28,8 @@ contextBridge.exposeInMainWorld('api', {
     listar: (filtro) => call('datas:listar', filtro),
     salvar: (r) => call('datas:salvar', r),
     excluir: (id) => call('datas:excluir', id),
-    restaurarPadrao: () => call('datas:restaurar-padrao')
+    restaurarPadrao: () => call('datas:restaurar-padrao'),
+    atualizarAno: (ano) => call('datas:atualizar-ano', ano)
   },
 
   agenda: {

@@ -258,7 +258,7 @@ const montar = async (nome) => {
   ok('nenhum canal de rotina foi chamado', true);   // teria lançado erro
 
   for (const secao of ['Identificação da Loja', 'Títulos maçônicos', 'Rotina de disparo',
-    'Tipos de evento', 'Senhas dos Cargos', 'Publicar para o aplicativo do celular', 'Banco de dados']) {
+    'Tipos de evento', 'Calendário do ano', 'Senhas dos Cargos', 'Publicar para o aplicativo do celular', 'Banco de dados']) {
     ok(`"${secao}" continua`, texto.includes(secao));
   }
 

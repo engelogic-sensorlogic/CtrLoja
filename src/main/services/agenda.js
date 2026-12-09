@@ -348,7 +348,53 @@ function montarFila(isoData) {
   };
 }
 
+/**
+ * Atualiza o Calendario Permanente para um ano.
+ *
+ * As datas ja sao calculadas ano a ano no momento do disparo (Pascoa,
+ * "2o domingo de maio" etc.), mas este passo deixa isso conferido:
+ *   1. inclui as datas padrao que faltarem no banco, sem mexer nas
+ *      datas que a Loja editou ou criou;
+ *   2. resolve cada data ativa para o ano pedido;
+ *   3. grava o ano conferido na configuracao.
+ * Devolve a lista em ordem cronologica, para a tela mostrar.
+ */
+function atualizarCalendarioAno(ano) {
+  ano = Number(ano);
+  if (!Number.isInteger(ano) || ano < 1900 || ano > 2200) throw new Error('Ano inválido.');
+
+  const antes = db.datas.listar().length;
+  db.datas.completarPadrao();
+  const incluidas = db.datas.listar().length - antes;
+
+  const datas = db.datas.ativas()
+    .map((d) => ({
+      id: d.id,
+      titulo: d.titulo,
+      categoria: d.categoria,
+      tipo: d.tipo,
+      regra: d.regra,
+      data: cal.resolverDataCalendario(d, ano),
+      anos: d.ano_origem ? ano - d.ano_origem : null,
+      enviar: !!d.enviar
+    }))
+    .filter((d) => d.data)
+    .sort((a, b) => a.data.localeCompare(b.data) || a.titulo.localeCompare(b.titulo));
+
+  db.config.salvar('calendario_ano', ano);
+
+  return {
+    ano,
+    pascoa: cal.pascoa(ano),
+    incluidas,
+    total: datas.length,
+    moveis: datas.filter((d) => d.tipo === 'movel').length,
+    datas
+  };
+}
+
 module.exports = {
+  atualizarCalendarioAno,
   carregarBase, eventosDoDia, eventosDoPeriodo, eventosDoMes, proximosEventos, montarFila,
   sessoesDoMes, diaDaSessao, TIPOS_OBREIRO
 };

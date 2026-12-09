@@ -98,10 +98,30 @@ if (!Impl) {
 
     prepare(sql) {
       const st = this.db.prepare(sql);
+      /*
+       * O better-sqlite3 ignora campos a mais no objeto de parametros;
+       * o node:sqlite recusa ("Unknown named parameter"). O codigo do
+       * CtrLoja reaproveita o mesmo objeto no INSERT e no UPDATE - o
+       * UPDATE nao usa obreiro_id, chave etc. - e isso quebrava a edicao
+       * no programa instalado. Aqui os dois motores passam a se
+       * comportar igual: so seguem os parametros que o SQL usa.
+       */
+      const usados = new Set();
+      for (const m of String(sql).matchAll(/[@:$]([A-Za-z_][A-Za-z0-9_]*)/g)) usados.add(m[1]);
+      const filtrar = (a) => {
+        const p = a[0];
+        if (a.length !== 1 || !p || typeof p !== 'object' || Array.isArray(p) || ArrayBuffer.isView(p)) return a;
+        const so = {};
+        for (const k of Object.keys(p)) {
+          const nome = k.replace(/^[@:$]/, '');
+          if (usados.has(nome)) so[k] = p[k];
+        }
+        return [so];
+      };
       return {
-        run: (...a) => st.run(...a),
-        get: (...a) => comum(st.get(...a)),
-        all: (...a) => comuns(st.all(...a))
+        run: (...a) => st.run(...filtrar(a)),
+        get: (...a) => comum(st.get(...filtrar(a))),
+        all: (...a) => comuns(st.all(...filtrar(a)))
       };
     }
 
